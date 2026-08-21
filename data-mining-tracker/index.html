@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Mining Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+
+<body>
+
+    <div class="app">
+
+        <!-- SIDEBAR -->
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <div class="logo-icon">D</div>
+                <div>
+                    <h2>DataMine</h2>
+                    <span>Lead Tracker</span>
+                </div>
+            </div>
+
+            <nav>
+                <button class="nav-item active">
+                    📊 Dashboard
+                </button>
+
+                <button class="nav-item">
+                    🗂 Mining History
+                </button>
+
+                <button class="nav-item">
+                    📍 Locations
+                </button>
+            </nav>
+
+            <div class="sidebar-bottom">
+                <div class="database-status">
+                    <span class="status-dot"></span>
+                    <div>
+                        <strong>Database Online</strong>
+                        <small>Supabase Connected</small>
+                    </div>
+                </div>
+            </div>
+
+        </aside>
+
+
+        <!-- MAIN -->
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+                    <h1>Data Mining Tracker</h1>
+                    <p>Track where you have already collected leads.</p>
+                </div>
+
+                <button class="add-btn" onclick="openModal()">
+                    + Add Mining Record
+                </button>
+
+            </header>
+
+
+            <!-- STATS -->
+
+            <section class="stats">
+
+                <div class="stat-card">
+                    <div class="stat-icon blue">📍</div>
+
+                    <div>
+                        <span>Total Areas</span>
+                        <h2 id="totalAreas">0</h2>
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-icon green">✅</div>
+
+                    <div>
+                        <span>Mined Areas</span>
+                        <h2 id="minedAreas">0</h2>
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-icon orange">⏳</div>
+
+                    <div>
+                        <span>Pending</span>
+                        <h2 id="pendingAreas">0</h2>
+                    </div>
+                </div>
+
+
+                <div class="stat-card">
+                    <div class="stat-icon purple">👥</div>
+
+                    <div>
+                        <span>Total Leads</span>
+                        <h2 id="totalLeads">0</h2>
+                    </div>
+                </div>
+
+            </section>
+
+            <!-- CATEGORY ANALYTICS -->
+            <section class="analytics-card">
+                <div class="table-header">
+                    <div>
+                        <h2>Category Performance Analysis</h2>
+                        <p>Ranked by interest rate — top of the list is where to mine more</p>
+                    </div>
+                </div>
+                <div class="analytics-content" id="categoryAnalytics">
+                    <!-- JavaScript injects ranked progress bars here -->
+                </div>
+            </section>
+
+
+            <!-- SEARCH -->
+
+            <section class="toolbar">
+
+                <div class="search-box">
+
+                    <span>🔍</span>
+
+                    <input type="text" id="searchInput" placeholder="Search category or location..."
+                        oninput="filterRecords()">
+
+                </div>
+
+
+                <select id="statusFilter" onchange="filterRecords()">
+
+                    <option value="all">All Status</option>
+
+                    <option value="Mined">
+                        Mined
+                    </option>
+
+                    <option value="Pending">
+                        Pending
+                    </option>
+
+                </select>
+
+            </section>
+
+
+            <!-- TABLE -->
+
+            <section class="table-card">
+
+                <div class="table-header">
+
+                    <div>
+                        <h2>Mining History</h2>
+                        <p>All your previously mined locations</p>
+                    </div>
+
+                    <span id="recordCount">
+                        0 records
+                    </span>
+
+                </div>
+
+
+                <div class="table-container">
+
+                    <table>
+
+                        <thead>
+
+                            <tr>
+
+                                <th>Category</th>
+
+                                <th>Location</th>
+
+                                <th>Search Query</th>
+
+                                <th>Last Mined</th>
+
+                                <th>Leads</th>
+
+                                <th>Interested</th>
+
+                                <th>Status</th>
+
+                                <th>Actions</th>
+
+                            </tr>
+
+                        </thead>
+
+                        <tbody id="recordsTable">
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+
+    <!-- ADD / EDIT MODAL -->
+
+    <div class="modal-overlay" id="modal">
+
+        <div class="modal">
+
+            <div class="modal-header">
+
+                <div>
+                    <h2 id="modalTitle">
+                        Add Mining Record
+                    </h2>
+
+                    <p>
+                        Save the area you have mined.
+                    </p>
+                </div>
+
+                <button onclick="closeModal()">×</button>
+
+            </div>
+
+
+            <form id="recordForm">
+
+                <input type="hidden" id="recordId">
+
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+
+                        <label>
+                            Category
+                        </label>
+
+                        <input type="text" id="category" placeholder="Car Decor" required>
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Location
+                        </label>
+
+                        <input type="text" id="location" placeholder="Kharadi" required>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label>
+                            Google Maps Search Query
+                        </label>
+
+                        <input type="text" id="searchQuery" placeholder="Car Decor Kharadi">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Date Mined
+                        </label>
+
+                        <input type="date" id="dateMined">
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Number of Leads
+                        </label>
+
+                        <input type="number" id="leadCount" placeholder="50" min="0">
+
+                    </div>
+
+                    <div class="form-group">
+                        <label>Interested Clients (After Calling)</label>
+                        <input type="number" id="interestedCount" placeholder="e.g. 5" min="0">
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label>
+                            Status
+                        </label>
+
+                        <select id="status">
+
+                            <option value="Mined">
+                                Mined
+                            </option>
+
+                            <option value="Pending">
+                                Pending
+                            </option>
+
+                        </select>
+
+                    </div>
+
+
+                    <div class="form-group full">
+
+                        <label>
+                            Notes
+                        </label>
+
+                        <textarea id="notes" placeholder="Any additional information..."></textarea>
+
+                    </div>
+
+                </div>
+
+
+                <!-- DUPLICATE WARNING -->
+
+                <div class="duplicate-warning" id="duplicateWarning">
+                    ⚠️ This category and location have already been mined.
+                </div>
+
+
+                <div class="modal-actions">
+
+                    <button type="button" class="cancel-btn" onclick="closeModal()">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="save-btn">
+                        Save Record
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+
+    <script src="script.js"></script>
+
+</body>
+
+</html>
